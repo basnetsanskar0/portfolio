@@ -657,7 +657,7 @@ html{scrollbar-gutter:stable}
       <a href="#experience">Experience</a>
     </div>
     <div class="nav-actions">
-      <button id="sound" class="sound" type="button" aria-label="Turn sound on" title="Sound off" aria-pressed="false">
+      <button id="sound" class="sound" type="button" aria-label="Turn sound off" title="Sound on" aria-pressed="true">
         <span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       </button>
       <a href="#contact" class="btn btn-amber">Contact</a>
@@ -1198,9 +1198,9 @@ const animate=(el,frames,ms,delay=0)=> {
 const text=(sel,t)=>$(sel).textContent=t;
 const number=n=>String(n).padStart(2,'0');
 
-// Sound is opt-in for UI clicks, with a gentle arrival chime when the loader finishes.
+// Sound is on by default until the visitor turns it off, with a gentle arrival chime.
 const sound=$('#sound');
-let synth, audible=false, userMuted=false;
+let synth, audible=true;
 function playTone(f,offset=0,volume=.03){
   if(!synth||document.hidden)return;
   const start=synth.currentTime+offset;
@@ -1214,22 +1214,26 @@ function playTone(f,offset=0,volume=.03){
   osc.start(start);osc.stop(start+.2);
 }
 function note(f,offset=0,volume=.03){
-  if(!audible)return;
-  playTone(f,offset,volume);
+  if(!audible||document.hidden||!(window.AudioContext||window.webkitAudioContext))return;
+  try{
+    synth ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(synth.state==='running'){playTone(f,offset,volume)}
+    else{synth.resume().then(()=>{if(audible&&synth.state==='running')playTone(f,offset,volume)}).catch(()=>{})}
+  }catch{}
 }
 function unlockAudio(){
-  if(!(window.AudioContext||window.webkitAudioContext))return;
+  if(!audible||!(window.AudioContext||window.webkitAudioContext))return;
   try{
     synth ||= new (window.AudioContext||window.webkitAudioContext)();
     if(synth.state==='suspended')synth.resume().catch(()=>{});
   }catch{}
 }
 function ringChime(){
-  if(userMuted||document.hidden||!(window.AudioContext||window.webkitAudioContext))return;
+  if(!audible||document.hidden||!(window.AudioContext||window.webkitAudioContext))return;
   try{
     synth ||= new (window.AudioContext||window.webkitAudioContext)();
     const play=()=>{
-      if(synth.state!=='running')return;
+      if(!audible||synth.state!=='running')return;
       playTone(392,0,.03);
       playTone(523.25,.09,.03);
       playTone(659,.18,.03);
@@ -1245,7 +1249,6 @@ sound.addEventListener('click',()=>{
   synth ||= new (window.AudioContext||window.webkitAudioContext)();
   if(synth.state==='suspended')synth.resume();
   audible=!audible;
-  userMuted=!audible;
   sound.setAttribute('aria-pressed',String(audible));
   sound.setAttribute('aria-label',audible?'Turn sound off':'Turn sound on');
   sound.title=audible?'Sound on':'Sound off';
