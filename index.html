@@ -205,30 +205,56 @@ html.entering::-webkit-scrollbar-thumb{background:transparent}
 .stroller svg{display:block;width:800%;height:auto;animation:stride var(--gait,.96s) infinite steps(8)}
 @keyframes stride{to{transform:translate3d(-100%,0,0)}}
 .arrival{
-  --load:0%;--lag-time:62ms;--lift:930ms;
+  --load:0%;--lift:860ms;
   position:fixed;inset:0;z-index:600;display:grid;place-items:center;
   overflow:hidden;isolation:isolate;touch-action:none;user-select:none;
   background:var(--bg);
 }
-.arrival-top{position:absolute;top:0;width:100%;max-width:1500px;display:flex;justify-content:space-between;align-items:center;padding-inline:var(--pad);height:var(--nav);z-index:1}
+.arrival-top{position:absolute;top:0;width:100%;max-width:1500px;display:flex;justify-content:space-between;align-items:center;padding-inline:var(--pad);height:var(--nav);z-index:2}
 #skip-intro{font-size:.91rem;display:flex;align-items:center;gap:.5rem;padding:.6rem .25rem;color:#514c42;font-weight:700}
 #skip-intro:hover{color:#9b5800}
-.arrival:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,#b3a99380 1px,transparent 1.15px) center/18px 18px;mask-image:radial-gradient(ellipse 44% 38%,#0007,transparent);pointer-events:none}
-.curtain{display:flex;position:absolute;inset:0;z-index:-1}
-.sheet{position:relative;flex:1;isolation:isolate;transform:translate3d(0,0,0)}
-.sheet:before,.sheet:after{content:"";position:absolute;inset:-2px -1.1px;background:var(--bg)}
-.sheet:after{z-index:-1;top:auto;height:30vh;bottom:0;
-  background:linear-gradient(to bottom,#ffd383 0 38%,#ffb237 38% 74%,#ed8e1b 74% 79%,#24211c 79% 100%);transform:scaleY(0);transform-origin:bottom}
+.arrival:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,#b3a99380 1px,transparent 1.15px) center/18px 18px;mask-image:radial-gradient(ellipse 44% 38%,#0007,transparent);pointer-events:none;z-index:1;transition:opacity .28s ease}
+.curtain{position:absolute;inset:0;z-index:0;pointer-events:none}
+.veil{
+  position:absolute;top:-4vh;left:-14vw;right:-14vw;height:112vh;
+  border-radius:0 0 50% 50% / 0 0 0 0;
+  transform:translate3d(0,0,0);
+  will-change:transform,border-radius;
+}
+.veil-soft{
+  z-index:1;
+  background:linear-gradient(180deg,var(--panel) 0%,#f2ede0 88%,#efe7d6 100%);
+  border-bottom:1.5px solid rgba(240,155,27,.26);
+  box-shadow:0 22px 54px -18px rgba(25,24,20,.09);
+}
+.veil-main{
+  z-index:2;
+  background:var(--bg);
+  border-bottom:1px solid rgba(222,219,208,.92);
+  box-shadow:0 16px 40px -16px rgba(25,24,20,.07);
+}
 .arrival.lifting{background:none}
 .arrival.lifting:before{opacity:0}
-.lifting .sheet{
-  will-change:transform;animation:lift var(--lift) cubic-bezier(.72,0,.21,1) calc(var(--lag) * var(--lag-time)) both;
+.lifting .veil-main{
+  animation:lift-veil var(--lift) cubic-bezier(.76,0,.24,1) 140ms both;
 }
-.lifting .sheet:after{animation:tail var(--lift) cubic-bezier(.52,.08,.35,.99) calc(var(--lag) * var(--lag-time)) both}
-@keyframes lift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,-106%,0)}}
-@keyframes tail{0%{transform:translate3d(0,0,0) scaleY(0)}52%{transform:translate3d(0,64%,0) scaleY(.64)}100%{transform:translate3d(0,0,0) scaleY(0)}}
-.welcome{position:relative;font-size:clamp(3.4rem,9vw,8.25rem);min-width:0;transform:translateY(-.08em)}
+.lifting .veil-soft{
+  animation:lift-veil var(--lift) cubic-bezier(.76,0,.24,1) 215ms both;
+}
+@keyframes lift-veil{
+  0%{transform:translate3d(0,0,0);border-radius:0 0 50% 50% / 0 0 0 0}
+  38%{border-radius:0 0 50% 50% / 0 0 11vh 11vh}
+  100%{transform:translate3d(0,-112%,0);border-radius:0 0 50% 50% / 0 0 4vh 4vh}
+}
+.welcome{position:relative;z-index:2;font-size:clamp(3.4rem,9vw,8.25rem);min-width:0;transform:translateY(-.08em)}
 .greeting{position:relative;font-size:1em;font-weight:700;letter-spacing:-.068em;line-height:1.12;color:#d9d5c9;-webkit-text-stroke:.009em}
+.greeting .punct{display:inline-block;transform-origin:center 78%}
+.arrival-sparkles{position:absolute;right:-.22em;top:.06em;width:.42em;height:.42em;pointer-events:none;opacity:0}
+.arrival-sparkles svg{display:block;width:100%;height:100%;overflow:visible}
+.lifting .greeting .punct{animation:punct-pop .36s cubic-bezier(.34,1.56,.64,1) both}
+.lifting .arrival-sparkles{animation:sparkle-bloom .46s cubic-bezier(.22,.8,.28,1) both}
+@keyframes punct-pop{0%{transform:scale(1)}45%{transform:scale(1.24) translateY(-.04em)}100%{transform:scale(1)}}
+@keyframes sparkle-bloom{0%{opacity:0;transform:scale(.45) rotate(-18deg)}38%{opacity:1;transform:scale(1.08) rotate(6deg)}100%{opacity:0;transform:scale(1.28) rotate(18deg) translateY(-.08em)}}
 .inked{position:absolute;left:0;top:0;color:var(--ink);clip-path:inset(0 calc(100% - var(--load)) 0 0)}
 .journey{display:flex;align-items:center;gap:1rem;margin:.61em .07em 0}
 .readout{color:var(--muted);font:500 clamp(.81rem,1.09vw,1rem) var(--mono);min-width:4ch;letter-spacing:.03em}
@@ -236,16 +262,18 @@ html.entering::-webkit-scrollbar-thumb{background:transparent}
 .route:before,.covered{content:"";position:absolute;inset:0;background:#e5dfd1;mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),transparent calc(5% - 3px) 5%)}
 .covered{background:var(--amber);clip-path:inset(0 calc(100% - var(--load)) 0 0)}
 .traveller{position:absolute;width:clamp(27px,.375em,48px);bottom:9px;left:var(--load);transform:translateX(-50%);--gait:.57s}
-.lifting .welcome{animation:word-up .34s var(--ease) forwards}
-.lifting .arrival-top{animation:quiet .27s ease forwards}
-@keyframes word-up{to{opacity:0;transform:translateY(-.4em)}}
+.lifting .traveller{animation:traveller-hop .32s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes traveller-hop{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-10px) scale(1.06)}100%{transform:translateX(-50%) translateY(0)}}
+.lifting .welcome{animation:word-up .38s var(--ease) 120ms forwards}
+.lifting .arrival-top{animation:quiet .28s ease 60ms forwards}
+@keyframes word-up{to{opacity:0;transform:translateY(-.45em) scale(.985)}}
 @keyframes quiet{to{opacity:0}}
 .foot button{font:inherit;text-transform:inherit;letter-spacing:inherit;color:var(--ink)}
 .foot button:hover,.foot a:hover{color:var(--amber-deep)}
 @media(max-width:710px){
   .welcome{font-size:16.8vw}
-  .arrival{--lag-time:78ms;--lift:850ms}
-  .sheet:nth-child(-n+2){display:none}
+  .arrival{--lift:780ms}
+  .veil{left:-22vw;right:-22vw}
   .journey{margin-top:.92em;gap:.72rem}
   .route{height:5px}
   .traveller{bottom:7px}
@@ -601,17 +629,15 @@ html{scrollbar-gutter:stable}
 <svg class="street-defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><g id="st-person"><path fill="#241f1a" d="M10 0h2v1h-2zM16 0h2v1h-2zM8 1h2v1h-2zM12 1h4v1h-4zM18 1h2v1h-2zM5 2h3v1h-3zM19 2h3v1h-3zM4 3h2v1h-2zM18 3h1v1h-1zM20 3h1v1h-1zM3 4h1v1h-1zM20 4h2v1h-2zM4 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM17 5h2v1h-2zM20 5h2v1h-2zM3 6h2v1h-2zM7 6h1v1h-1zM10 6h2v1h-2zM13 6h1v1h-1zM19 6h2v1h-2zM3 7h1v1h-1zM9 7h2v1h-2zM14 7h1v1h-1zM19 7h1v1h-1zM3 8h1v1h-1zM7 8h3v1h-3zM19 8h1v1h-1zM3 9h1v1h-1zM6 9h1v1h-1zM10 9h12v1h-12zM4 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM15 10h1v1h-1zM20 10h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h1v1h-1zM5 12h1v1h-1zM8 12h2v1h-2zM15 12h1v1h-1zM17 12h2v1h-2zM20 12h1v1h-1zM6 13h3v1h-3zM16 13h4v1h-4zM21 13h1v1h-1zM7 14h1v1h-1zM20 14h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM17 15h3v1h-3zM6 16h1v1h-1zM11 16h1v1h-1zM18 16h1v1h-1zM6 17h1v1h-1zM12 17h6v1h-6zM7 18h1v1h-1zM17 18h1v1h-1zM7 19h1v1h-1zM18 19h1v1h-1zM7 20h1v1h-1zM18 20h1v1h-1zM7 21h1v1h-1zM19 21h1v1h-1zM7 22h1v1h-1zM19 22h1v1h-1zM7 23h1v1h-1zM19 23h1v1h-1zM7 24h1v1h-1zM18 24h1v1h-1zM8 25h10v1h-10z"/><path fill="#443933" d="M10 1h2v1h-2zM16 1h2v1h-2zM9 2h2v1h-2zM12 2h3v1h-3zM16 2h2v1h-2zM6 3h2v1h-2zM9 3h1v1h-1zM12 3h2v1h-2zM15 3h3v1h-3zM5 4h1v1h-1zM7 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1z"/><path fill="#2f2925" d="M8 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM14 3h1v1h-1zM19 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h7v1h-7zM16 4h3v1h-3zM5 5h3v1h-3zM9 5h3v1h-3zM13 5h2v1h-2zM16 5h1v1h-1zM19 5h1v1h-1zM5 6h2v1h-2zM8 6h2v1h-2zM14 6h1v1h-1zM4 7h5v1h-5zM4 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1zM5 11h2v1h-2zM6 12h2v1h-2z"/><path fill="#ffcb91" d="M17 6h2v1h-2zM11 7h3v1h-3zM15 7h4v1h-4zM10 8h9v1h-9zM9 9h1v1h-1zM8 10h2v1h-2zM11 10h4v1h-4zM17 10h3v1h-3zM9 11h1v1h-1zM11 11h4v1h-4zM16 11h1v1h-1zM19 11h1v1h-1zM10 12h5v1h-5zM16 12h1v1h-1zM19 12h1v1h-1zM11 13h5v1h-5zM20 13h1v1h-1zM10 14h2v1h-2zM14 14h6v1h-6zM11 15h6v1h-6zM14 16h4v1h-4z"/><path fill="#cd8351" d="M12 6h1v1h-1zM15 6h2v1h-2zM7 9h2v1h-2zM7 10h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM9 13h2v1h-2zM8 14h2v1h-2zM10 15h1v1h-1zM12 16h2v1h-2z"/><path fill="#ffac21" d="M9 16h2v1h-2zM7 17h2v1h-2zM11 17h1v1h-1zM9 18h2v1h-2zM12 18h5v1h-5zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM14 19h2v1h-2zM17 19h1v1h-1zM8 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM8 21h1v1h-1zM13 21h1v1h-1zM15 21h4v1h-4zM8 22h1v1h-1zM13 22h1v1h-1zM15 22h4v1h-4zM8 23h1v1h-1zM14 23h5v1h-5z"/><path fill="#ffd060" d="M8 15h1v1h-1zM7 16h2v1h-2zM9 17h2v1h-2zM11 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM16 20h1v1h-1z"/><path fill="#de750f" d="M8 18h1v1h-1zM11 18h1v1h-1zM9 19h1v1h-1zM9 20h4v1h-4zM9 21h4v1h-4zM9 22h4v1h-4zM9 23h5v1h-5zM8 24h10v1h-10z"/><path fill="#fff9e6" d="M16 10h1v1h-1zM14 20h1v1h-1zM14 21h1v1h-1zM14 22h1v1h-1z"/><path fill="#e99153" d="M12 14h2v1h-2z"/><g transform="translate(0 15)"><path fill="#241f1a" d="M6 0h4v1h-4zM5 1h1v1h-1zM10 1h1v1h-1zM4 2h1v1h-1zM10 2h1v1h-1zM4 3h1v1h-1zM6 3h5v1h-5zM3 4h1v1h-1zM6 4h2v1h-2zM9 4h2v1h-2zM3 5h5v1h-5zM9 5h2v1h-2zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM4 9h5v1h-5z"/><path fill="#524f4d" d="M6 1h1v1h-1zM9 1h1v1h-1zM5 2h5v1h-5zM5 3h1v1h-1zM4 4h2v1h-2zM8 4h1v1h-1zM8 5h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM4 8h5v1h-5z"/><path fill="#75716b" d="M7 1h2v1h-2zM4 6h1v1h-1z"/></g></g><g id="st-strip" shape-rendering="crispEdges"><g transform="translate(0 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM10 24h2v1h-2zM15 24h1v1h-1zM10 25h1v1h-1zM15 25h1v1h-1zM10 26h1v1h-1zM15 26h1v1h-1zM9 27h2v1h-2zM14 27h2v1h-2zM7 28h3v1h-3zM14 28h1v1h-1zM6 29h2v1h-2zM14 29h1v1h-1zM5 30h2v1h-2zM13 30h2v1h-2zM5 31h5v1h-5zM12 31h2v1h-2zM5 32h1v1h-1zM9 32h4v1h-4zM5 33h1v1h-1zM11 33h1v1h-1zM5 34h7v1h-7z"/><path fill="#2f2925" d="M12 24h3v1h-3zM11 25h4v1h-4zM11 26h4v1h-4zM11 27h3v1h-3zM10 28h4v1h-4zM8 29h6v1h-6zM7 30h6v1h-6zM10 31h2v1h-2z"/><path fill="#524f4d" d="M6 32h3v1h-3z"/><path fill="#fff9e6" d="M6 33h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h2v1h-2zM11 25h1v1h-1zM16 25h2v1h-2zM11 26h1v1h-1zM17 26h2v1h-2zM11 27h2v1h-2zM18 27h2v1h-2zM12 28h2v1h-2zM19 28h2v1h-2zM13 29h2v1h-2zM20 29h1v1h-1zM14 30h2v1h-2zM20 30h2v1h-2zM15 31h7v1h-7zM16 32h2v1h-2zM21 32h3v1h-3zM16 33h2v1h-2zM23 33h1v1h-1zM17 34h7v1h-7z"/><path fill="#524f4d" d="M12 24h3v1h-3zM12 25h4v1h-4zM12 26h5v1h-5zM13 27h5v1h-5zM14 28h5v1h-5zM15 29h5v1h-5zM16 30h4v1h-4zM18 32h3v1h-3z"/><path fill="#fff9e6" d="M18 33h5v1h-5z"/><g transform="translate(0 1)"><path fill="#241f1a" d="M13 17h5v1h-5zM13 18h1v1h-1zM17 18h3v1h-3zM13 19h1v1h-1zM19 19h2v1h-2zM13 20h1v1h-1zM20 20h1v1h-1zM13 21h2v1h-2zM16 21h1v1h-1zM20 21h2v1h-2zM14 22h3v1h-3zM21 22h1v1h-1zM16 23h1v1h-1zM21 23h1v1h-1zM16 24h1v1h-1zM21 24h1v1h-1zM16 25h6v1h-6z"/><path fill="#cd8351" d="M17 22h4v1h-4zM17 23h4v1h-4zM17 24h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM14 19h5v1h-5zM14 20h6v1h-6zM15 21h1v1h-1zM17 21h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM8 18h3v1h-3zM14 18h1v1h-1zM7 19h2v1h-2zM14 19h1v1h-1zM6 20h2v1h-2zM14 20h1v1h-1zM6 21h1v1h-1zM13 21h2v1h-2zM6 22h1v1h-1zM11 22h3v1h-3zM6 23h2v1h-2zM11 23h2v1h-2zM6 24h2v1h-2zM12 24h1v1h-1zM6 25h2v1h-2zM12 25h1v1h-1zM7 26h1v1h-1zM12 26h1v1h-1zM7 27h6v1h-6z"/><path fill="#ffcb91" d="M8 24h4v1h-4zM8 25h4v1h-4zM8 26h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM9 19h5v1h-5zM8 20h6v1h-6zM7 21h6v1h-6zM7 22h4v1h-4z"/><path fill="#de750f" d="M8 23h3v1h-3z"/></g></g><g transform="translate(28 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM9 27h3v1h-3zM15 27h1v1h-1zM5 28h5v1h-5zM15 28h1v1h-1zM5 29h5v1h-5zM15 29h1v1h-1zM5 30h1v1h-1zM9 30h3v1h-3zM15 30h1v1h-1zM5 31h1v1h-1zM11 31h5v1h-5zM5 32h8v1h-8z"/><path fill="#2f2925" d="M12 24h3v1h-3zM12 25h3v1h-3zM12 26h3v1h-3zM12 27h3v1h-3zM10 28h5v1h-5zM10 29h5v1h-5zM12 30h3v1h-3z"/><path fill="#524f4d" d="M6 30h3v1h-3z"/><path fill="#fff9e6" d="M6 31h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h2v1h-2zM11 25h1v1h-1zM16 25h1v1h-1zM11 26h1v1h-1zM16 26h2v1h-2zM11 27h2v1h-2zM17 27h2v1h-2zM12 28h1v1h-1zM18 28h1v1h-1zM12 29h2v1h-2zM18 29h1v1h-1zM13 30h2v1h-2zM18 30h1v1h-1zM14 31h1v1h-1zM18 31h1v1h-1zM14 32h5v1h-5zM14 33h1v1h-1zM18 33h3v1h-3zM14 34h1v1h-1zM20 34h1v1h-1zM14 35h7v1h-7z"/><path fill="#524f4d" d="M12 24h3v1h-3zM12 25h4v1h-4zM12 26h4v1h-4zM13 27h4v1h-4zM13 28h5v1h-5zM14 29h4v1h-4zM15 30h3v1h-3zM15 31h3v1h-3zM15 33h3v1h-3z"/><path fill="#fff9e6" d="M15 34h5v1h-5z"/><g transform="translate(0 2)"><path fill="#241f1a" d="M13 17h5v1h-5zM13 18h1v1h-1zM17 18h2v1h-2zM13 19h1v1h-1zM18 19h1v1h-1zM13 20h1v1h-1zM18 20h1v1h-1zM13 21h2v1h-2zM18 21h2v1h-2zM14 22h2v1h-2zM19 22h2v1h-2zM14 23h2v1h-2zM20 23h1v1h-1zM14 24h2v1h-2zM20 24h1v1h-1zM15 25h1v1h-1zM20 25h1v1h-1zM15 26h6v1h-6z"/><path fill="#cd8351" d="M16 23h4v1h-4zM16 24h4v1h-4zM16 25h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM14 19h4v1h-4zM14 20h4v1h-4zM15 21h3v1h-3zM16 22h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM9 18h2v1h-2zM14 18h1v1h-1zM8 19h2v1h-2zM14 19h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM7 21h2v1h-2zM13 21h2v1h-2zM7 22h1v1h-1zM12 22h2v1h-2zM7 23h1v1h-1zM12 23h1v1h-1zM7 24h2v1h-2zM12 24h2v1h-2zM7 25h2v1h-2zM13 25h1v1h-1zM8 26h1v1h-1zM13 26h1v1h-1zM8 27h1v1h-1zM13 27h1v1h-1zM8 28h6v1h-6z"/><path fill="#ffcb91" d="M9 25h4v1h-4zM9 26h4v1h-4zM9 27h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM10 19h4v1h-4zM9 20h5v1h-5zM9 21h4v1h-4zM8 22h4v1h-4zM8 23h4v1h-4z"/><path fill="#de750f" d="M9 24h3v1h-3z"/></g></g><g transform="translate(56 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h2v1h-2zM11 25h1v1h-1zM16 25h2v1h-2zM11 26h1v1h-1zM17 26h2v1h-2zM11 27h2v1h-2zM18 27h1v1h-1zM10 28h3v1h-3zM18 28h1v1h-1zM9 29h2v1h-2zM18 29h1v1h-1zM9 30h5v1h-5zM17 30h2v1h-2zM9 31h1v1h-1zM13 31h5v1h-5zM9 32h1v1h-1zM15 32h1v1h-1zM9 33h7v1h-7z"/><path fill="#2f2925" d="M12 24h3v1h-3zM12 25h4v1h-4zM12 26h5v1h-5zM13 27h5v1h-5zM13 28h5v1h-5zM11 29h7v1h-7zM14 30h3v1h-3z"/><path fill="#524f4d" d="M10 31h3v1h-3z"/><path fill="#fff9e6" d="M10 32h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h1v1h-1zM11 25h1v1h-1zM15 25h2v1h-2zM11 26h1v1h-1zM16 26h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM11 28h2v1h-2zM16 28h1v1h-1zM11 29h2v1h-2zM16 29h1v1h-1zM11 30h1v1h-1zM16 30h1v1h-1zM11 31h1v1h-1zM16 31h1v1h-1zM11 32h6v1h-6zM11 33h1v1h-1zM15 33h3v1h-3zM11 34h1v1h-1zM17 34h1v1h-1zM11 35h7v1h-7z"/><path fill="#524f4d" d="M12 24h3v1h-3zM12 25h3v1h-3zM12 26h4v1h-4zM12 27h4v1h-4zM13 28h3v1h-3zM13 29h3v1h-3zM12 30h4v1h-4zM12 31h4v1h-4zM12 33h3v1h-3z"/><path fill="#fff9e6" d="M12 34h5v1h-5z"/><g transform="translate(0 1)"><path fill="#241f1a" d="M13 17h5v1h-5zM12 18h2v1h-2zM17 18h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM11 20h2v1h-2zM17 20h1v1h-1zM10 21h2v1h-2zM16 21h2v1h-2zM10 22h1v1h-1zM16 22h1v1h-1zM10 23h1v1h-1zM15 23h2v1h-2zM10 24h2v1h-2zM15 24h2v1h-2zM10 25h2v1h-2zM16 25h1v1h-1zM10 26h2v1h-2zM16 26h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM11 28h6v1h-6z"/><path fill="#cd8351" d="M12 25h4v1h-4zM12 26h4v1h-4zM12 27h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM13 19h4v1h-4zM13 20h4v1h-4zM12 21h4v1h-4zM11 22h5v1h-5zM11 23h4v1h-4zM12 24h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM10 18h1v1h-1zM14 18h1v1h-1zM10 19h1v1h-1zM14 19h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM10 23h1v1h-1zM14 23h2v1h-2zM10 24h2v1h-2zM15 24h2v1h-2zM10 25h2v1h-2zM16 25h1v1h-1zM10 26h2v1h-2zM16 26h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM11 28h6v1h-6z"/><path fill="#ffcb91" d="M12 25h4v1h-4zM12 26h4v1h-4zM12 27h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM11 19h3v1h-3zM11 20h3v1h-3zM11 21h3v1h-3zM11 22h3v1h-3zM11 23h3v1h-3z"/><path fill="#de750f" d="M12 24h3v1h-3z"/></g></g><g transform="translate(84 0)"><path fill="#241f1a" d="M11 23h6v1h-6zM11 24h1v1h-1zM16 24h3v1h-3zM11 25h1v1h-1zM18 25h3v1h-3zM11 26h1v1h-1zM20 26h1v1h-1zM11 27h3v1h-3zM20 27h1v1h-1zM13 28h3v1h-3zM20 28h1v1h-1zM14 29h7v1h-7zM14 30h1v1h-1zM18 30h3v1h-3zM14 31h1v1h-1zM20 31h1v1h-1zM14 32h7v1h-7z"/><path fill="#2f2925" d="M12 24h4v1h-4zM12 25h6v1h-6zM12 26h8v1h-8zM14 27h6v1h-6zM16 28h4v1h-4z"/><path fill="#524f4d" d="M15 30h3v1h-3z"/><path fill="#fff9e6" d="M15 31h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h1v1h-1zM10 25h2v1h-2zM15 25h1v1h-1zM10 26h1v1h-1zM15 26h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM9 28h2v1h-2zM14 28h2v1h-2zM9 29h1v1h-1zM14 29h1v1h-1zM8 30h2v1h-2zM14 30h1v1h-1zM8 31h1v1h-1zM13 31h2v1h-2zM8 32h6v1h-6zM8 33h1v1h-1zM12 33h3v1h-3zM8 34h1v1h-1zM14 34h1v1h-1zM8 35h7v1h-7z"/><path fill="#524f4d" d="M12 24h3v1h-3zM12 25h3v1h-3zM11 26h4v1h-4zM11 27h4v1h-4zM11 28h3v1h-3zM10 29h4v1h-4zM10 30h4v1h-4zM9 31h4v1h-4zM9 33h3v1h-3z"/><path fill="#fff9e6" d="M9 34h5v1h-5z"/><g transform="translate(0 0)"><path fill="#241f1a" d="M13 17h5v1h-5zM10 18h4v1h-4zM17 18h1v1h-1zM9 19h2v1h-2zM17 19h1v1h-1zM7 20h3v1h-3zM17 20h1v1h-1zM7 21h1v1h-1zM16 21h2v1h-2zM7 22h1v1h-1zM13 22h4v1h-4zM7 23h2v1h-2zM12 23h2v1h-2zM7 24h2v1h-2zM13 24h1v1h-1zM8 25h1v1h-1zM13 25h1v1h-1zM8 26h1v1h-1zM13 26h1v1h-1zM8 27h6v1h-6z"/><path fill="#cd8351" d="M9 24h4v1h-4zM9 25h4v1h-4zM9 26h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM11 19h6v1h-6zM10 20h7v1h-7zM8 21h8v1h-8zM8 22h5v1h-5zM9 23h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM10 18h1v1h-1zM14 18h2v1h-2zM10 19h1v1h-1zM15 19h2v1h-2zM10 20h1v1h-1zM16 20h2v1h-2zM10 21h2v1h-2zM17 21h2v1h-2zM11 22h2v1h-2zM18 22h1v1h-1zM12 23h3v1h-3zM18 23h2v1h-2zM13 24h2v1h-2zM19 24h1v1h-1zM14 25h1v1h-1zM19 25h1v1h-1zM14 26h1v1h-1zM19 26h1v1h-1zM14 27h6v1h-6z"/><path fill="#ffcb91" d="M15 24h4v1h-4zM15 25h4v1h-4zM15 26h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM11 19h4v1h-4zM11 20h5v1h-5zM12 21h5v1h-5zM13 22h5v1h-5z"/><path fill="#de750f" d="M15 23h3v1h-3z"/></g></g><g transform="translate(112 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h2v1h-2zM11 25h1v1h-1zM16 25h2v1h-2zM11 26h1v1h-1zM17 26h2v1h-2zM11 27h2v1h-2zM18 27h2v1h-2zM12 28h2v1h-2zM19 28h2v1h-2zM13 29h2v1h-2zM20 29h1v1h-1zM14 30h2v1h-2zM20 30h2v1h-2zM15 31h7v1h-7zM16 32h2v1h-2zM21 32h3v1h-3zM16 33h2v1h-2zM23 33h1v1h-1zM17 34h7v1h-7z"/><path fill="#2f2925" d="M12 24h3v1h-3zM12 25h4v1h-4zM12 26h5v1h-5zM13 27h5v1h-5zM14 28h5v1h-5zM15 29h5v1h-5zM16 30h4v1h-4z"/><path fill="#524f4d" d="M18 32h3v1h-3z"/><path fill="#fff9e6" d="M18 33h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM10 24h2v1h-2zM15 24h1v1h-1zM10 25h1v1h-1zM15 25h1v1h-1zM10 26h1v1h-1zM15 26h1v1h-1zM9 27h2v1h-2zM14 27h2v1h-2zM7 28h3v1h-3zM14 28h1v1h-1zM6 29h2v1h-2zM14 29h1v1h-1zM5 30h2v1h-2zM13 30h2v1h-2zM5 31h5v1h-5zM12 31h2v1h-2zM5 32h1v1h-1zM9 32h4v1h-4zM5 33h1v1h-1zM11 33h1v1h-1zM5 34h7v1h-7z"/><path fill="#524f4d" d="M12 24h3v1h-3zM11 25h4v1h-4zM11 26h4v1h-4zM11 27h3v1h-3zM10 28h4v1h-4zM8 29h6v1h-6zM7 30h6v1h-6zM10 31h2v1h-2zM6 32h3v1h-3z"/><path fill="#fff9e6" d="M6 33h5v1h-5z"/><g transform="translate(0 1)"><path fill="#241f1a" d="M12 17h6v1h-6zM10 18h3v1h-3zM17 18h1v1h-1zM8 19h3v1h-3zM17 19h1v1h-1zM6 20h3v1h-3zM17 20h1v1h-1zM6 21h1v1h-1zM15 21h3v1h-3zM6 22h1v1h-1zM13 22h3v1h-3zM6 23h2v1h-2zM11 23h3v1h-3zM6 24h2v1h-2zM12 24h1v1h-1zM6 25h2v1h-2zM12 25h1v1h-1zM7 26h1v1h-1zM12 26h1v1h-1zM7 27h6v1h-6z"/><path fill="#cd8351" d="M8 24h4v1h-4zM8 25h4v1h-4zM8 26h4v1h-4z"/><path fill="#de750f" d="M13 18h4v1h-4zM11 19h6v1h-6zM9 20h8v1h-8zM7 21h8v1h-8zM7 22h6v1h-6zM8 23h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h7v1h-7zM10 18h1v1h-1zM16 18h4v1h-4zM10 19h1v1h-1zM19 19h2v1h-2zM10 20h1v1h-1zM20 20h1v1h-1zM10 21h4v1h-4zM16 21h1v1h-1zM20 21h2v1h-2zM13 22h4v1h-4zM21 22h1v1h-1zM16 23h1v1h-1zM21 23h1v1h-1zM16 24h1v1h-1zM21 24h1v1h-1zM16 25h6v1h-6z"/><path fill="#ffcb91" d="M17 22h4v1h-4zM17 23h4v1h-4zM17 24h4v1h-4z"/><path fill="#ffac21" d="M11 18h5v1h-5zM11 19h8v1h-8zM11 20h9v1h-9zM14 21h2v1h-2z"/><path fill="#de750f" d="M17 21h3v1h-3z"/></g></g><g transform="translate(140 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h2v1h-2zM11 25h1v1h-1zM16 25h1v1h-1zM11 26h1v1h-1zM16 26h2v1h-2zM11 27h2v1h-2zM17 27h2v1h-2zM12 28h1v1h-1zM18 28h1v1h-1zM12 29h2v1h-2zM18 29h1v1h-1zM13 30h2v1h-2zM18 30h1v1h-1zM14 31h1v1h-1zM18 31h1v1h-1zM14 32h5v1h-5zM14 33h1v1h-1zM18 33h3v1h-3zM14 34h1v1h-1zM20 34h1v1h-1zM14 35h7v1h-7z"/><path fill="#2f2925" d="M12 24h3v1h-3zM12 25h4v1h-4zM12 26h4v1h-4zM13 27h4v1h-4zM13 28h5v1h-5zM14 29h4v1h-4zM15 30h3v1h-3zM15 31h3v1h-3z"/><path fill="#524f4d" d="M15 33h3v1h-3z"/><path fill="#fff9e6" d="M15 34h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM9 27h3v1h-3zM15 27h1v1h-1zM5 28h5v1h-5zM15 28h1v1h-1zM5 29h5v1h-5zM15 29h1v1h-1zM5 30h1v1h-1zM9 30h3v1h-3zM15 30h1v1h-1zM5 31h1v1h-1zM11 31h5v1h-5zM5 32h8v1h-8z"/><path fill="#524f4d" d="M12 24h3v1h-3zM12 25h3v1h-3zM12 26h3v1h-3zM12 27h3v1h-3zM10 28h5v1h-5zM10 29h5v1h-5zM6 30h3v1h-3zM12 30h3v1h-3z"/><path fill="#fff9e6" d="M6 31h5v1h-5z"/><g transform="translate(0 2)"><path fill="#241f1a" d="M13 17h5v1h-5zM11 18h3v1h-3zM17 18h1v1h-1zM10 19h2v1h-2zM17 19h1v1h-1zM8 20h3v1h-3zM17 20h1v1h-1zM7 21h2v1h-2zM16 21h2v1h-2zM7 22h1v1h-1zM14 22h3v1h-3zM7 23h1v1h-1zM13 23h2v1h-2zM7 24h2v1h-2zM12 24h2v1h-2zM7 25h2v1h-2zM13 25h1v1h-1zM8 26h1v1h-1zM13 26h1v1h-1zM8 27h1v1h-1zM13 27h1v1h-1zM8 28h6v1h-6z"/><path fill="#cd8351" d="M9 25h4v1h-4zM9 26h4v1h-4zM9 27h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM12 19h5v1h-5zM11 20h6v1h-6zM9 21h7v1h-7zM8 22h6v1h-6zM8 23h5v1h-5zM9 24h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM10 18h1v1h-1zM14 18h4v1h-4zM10 19h1v1h-1zM17 19h2v1h-2zM10 20h1v1h-1zM18 20h1v1h-1zM10 21h2v1h-2zM18 21h2v1h-2zM11 22h5v1h-5zM19 22h2v1h-2zM14 23h2v1h-2zM20 23h1v1h-1zM14 24h2v1h-2zM20 24h1v1h-1zM15 25h1v1h-1zM20 25h1v1h-1zM15 26h6v1h-6z"/><path fill="#ffcb91" d="M16 23h4v1h-4zM16 24h4v1h-4zM16 25h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM11 19h6v1h-6zM11 20h7v1h-7zM12 21h6v1h-6z"/><path fill="#de750f" d="M16 22h3v1h-3z"/></g></g><g transform="translate(168 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h1v1h-1zM11 25h1v1h-1zM15 25h2v1h-2zM11 26h1v1h-1zM16 26h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM11 28h2v1h-2zM16 28h1v1h-1zM11 29h2v1h-2zM16 29h1v1h-1zM11 30h1v1h-1zM16 30h1v1h-1zM11 31h1v1h-1zM16 31h1v1h-1zM11 32h6v1h-6zM11 33h1v1h-1zM15 33h3v1h-3zM11 34h1v1h-1zM17 34h1v1h-1zM11 35h7v1h-7z"/><path fill="#2f2925" d="M12 24h3v1h-3zM12 25h3v1h-3zM12 26h4v1h-4zM12 27h4v1h-4zM13 28h3v1h-3zM13 29h3v1h-3zM12 30h4v1h-4zM12 31h4v1h-4z"/><path fill="#524f4d" d="M12 33h3v1h-3z"/><path fill="#fff9e6" d="M12 34h5v1h-5z"/><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h2v1h-2zM11 25h1v1h-1zM16 25h2v1h-2zM11 26h1v1h-1zM17 26h2v1h-2zM11 27h2v1h-2zM18 27h1v1h-1zM10 28h3v1h-3zM18 28h1v1h-1zM9 29h2v1h-2zM18 29h1v1h-1zM9 30h5v1h-5zM17 30h2v1h-2zM9 31h1v1h-1zM13 31h5v1h-5zM9 32h1v1h-1zM15 32h1v1h-1zM9 33h7v1h-7z"/><path fill="#524f4d" d="M12 24h3v1h-3zM12 25h4v1h-4zM12 26h5v1h-5zM13 27h5v1h-5zM13 28h5v1h-5zM11 29h7v1h-7zM14 30h3v1h-3zM10 31h3v1h-3z"/><path fill="#fff9e6" d="M10 32h5v1h-5z"/><g transform="translate(0 1)"><path fill="#241f1a" d="M13 17h5v1h-5zM12 18h2v1h-2zM17 18h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM11 20h2v1h-2zM17 20h1v1h-1zM10 21h2v1h-2zM16 21h2v1h-2zM10 22h1v1h-1zM16 22h1v1h-1zM10 23h1v1h-1zM15 23h2v1h-2zM10 24h2v1h-2zM15 24h2v1h-2zM10 25h2v1h-2zM16 25h1v1h-1zM10 26h2v1h-2zM16 26h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM11 28h6v1h-6z"/><path fill="#cd8351" d="M12 25h4v1h-4zM12 26h4v1h-4zM12 27h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM13 19h4v1h-4zM13 20h4v1h-4zM12 21h4v1h-4zM11 22h5v1h-5zM11 23h4v1h-4zM12 24h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM10 18h1v1h-1zM14 18h1v1h-1zM10 19h1v1h-1zM14 19h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM10 23h1v1h-1zM14 23h2v1h-2zM10 24h2v1h-2zM15 24h2v1h-2zM10 25h2v1h-2zM16 25h1v1h-1zM10 26h2v1h-2zM16 26h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM11 28h6v1h-6z"/><path fill="#ffcb91" d="M12 25h4v1h-4zM12 26h4v1h-4zM12 27h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM11 19h3v1h-3zM11 20h3v1h-3zM11 21h3v1h-3zM11 22h3v1h-3zM11 23h3v1h-3z"/><path fill="#de750f" d="M12 24h3v1h-3z"/></g></g><g transform="translate(196 0)"><path fill="#241f1a" d="M11 23h5v1h-5zM11 24h1v1h-1zM15 24h1v1h-1zM10 25h2v1h-2zM15 25h1v1h-1zM10 26h1v1h-1zM15 26h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM9 28h2v1h-2zM14 28h2v1h-2zM9 29h1v1h-1zM14 29h1v1h-1zM8 30h2v1h-2zM14 30h1v1h-1zM8 31h1v1h-1zM13 31h2v1h-2zM8 32h6v1h-6zM8 33h1v1h-1zM12 33h3v1h-3zM8 34h1v1h-1zM14 34h1v1h-1zM8 35h7v1h-7z"/><path fill="#2f2925" d="M12 24h3v1h-3zM12 25h3v1h-3zM11 26h4v1h-4zM11 27h4v1h-4zM11 28h3v1h-3zM10 29h4v1h-4zM10 30h4v1h-4zM9 31h4v1h-4z"/><path fill="#524f4d" d="M9 33h3v1h-3z"/><path fill="#fff9e6" d="M9 34h5v1h-5z"/><path fill="#241f1a" d="M11 23h6v1h-6zM11 24h1v1h-1zM16 24h3v1h-3zM11 25h1v1h-1zM18 25h3v1h-3zM11 26h1v1h-1zM20 26h1v1h-1zM11 27h3v1h-3zM20 27h1v1h-1zM13 28h3v1h-3zM20 28h1v1h-1zM14 29h7v1h-7zM14 30h1v1h-1zM18 30h3v1h-3zM14 31h1v1h-1zM20 31h1v1h-1zM14 32h7v1h-7z"/><path fill="#524f4d" d="M12 24h4v1h-4zM12 25h6v1h-6zM12 26h8v1h-8zM14 27h6v1h-6zM16 28h4v1h-4zM15 30h3v1h-3z"/><path fill="#fff9e6" d="M15 31h5v1h-5z"/><g transform="translate(0 0)"><path fill="#241f1a" d="M13 17h5v1h-5zM13 18h1v1h-1zM17 18h1v1h-1zM13 19h1v1h-1zM17 19h1v1h-1zM13 20h1v1h-1zM17 20h1v1h-1zM13 21h1v1h-1zM17 21h2v1h-2zM13 22h1v1h-1zM18 22h1v1h-1zM13 23h2v1h-2zM18 23h2v1h-2zM13 24h2v1h-2zM19 24h1v1h-1zM14 25h1v1h-1zM19 25h1v1h-1zM14 26h1v1h-1zM19 26h1v1h-1zM14 27h6v1h-6z"/><path fill="#cd8351" d="M15 24h4v1h-4zM15 25h4v1h-4zM15 26h4v1h-4z"/><path fill="#de750f" d="M14 18h3v1h-3zM14 19h3v1h-3zM14 20h3v1h-3zM14 21h3v1h-3zM14 22h4v1h-4zM15 23h3v1h-3z"/><use href="#st-person"/><path fill="#241f1a" d="M10 17h5v1h-5zM9 18h2v1h-2zM14 18h1v1h-1zM8 19h2v1h-2zM14 19h1v1h-1zM7 20h2v1h-2zM14 20h1v1h-1zM7 21h1v1h-1zM13 21h2v1h-2zM7 22h1v1h-1zM12 22h2v1h-2zM7 23h2v1h-2zM12 23h2v1h-2zM7 24h2v1h-2zM13 24h1v1h-1zM8 25h1v1h-1zM13 25h1v1h-1zM8 26h1v1h-1zM13 26h1v1h-1zM8 27h6v1h-6z"/><path fill="#ffcb91" d="M9 24h4v1h-4zM9 25h4v1h-4zM9 26h4v1h-4z"/><path fill="#ffac21" d="M11 18h3v1h-3zM10 19h4v1h-4zM9 20h5v1h-5zM8 21h5v1h-5zM8 22h4v1h-4z"/><path fill="#de750f" d="M9 23h3v1h-3z"/></g></g></g></defs></svg>
 <div class="arrival" id="arrival" role="dialog" tabindex="-1" aria-label="Welcome to Sanskar’s portfolio" aria-modal="true" hidden>
   <div class="curtain" aria-hidden="true">
-    <div class="sheet" style="--lag:7"></div><div class="sheet" style="--lag:6"></div>
-    <div class="sheet" style="--lag:5"></div><div class="sheet" style="--lag:4"></div>
-    <div class="sheet" style="--lag:3"></div><div class="sheet" style="--lag:2"></div>
-    <div class="sheet" style="--lag:1"></div><div class="sheet" style="--lag:0"></div>
+    <div class="veil veil-soft"></div>
+    <div class="veil veil-main"></div>
   </div>
   <div class="arrival-top">
     <span class="mark">sanskar<span>.</span></span>
     <button id="skip-intro" type="button">Skip intro<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5 9.5 8 3 12.5Z" fill="currentColor"/><path d="M12.5 3.5v9" stroke="currentColor" stroke-width="1.8"/></svg></button>
   </div>
   <div class="welcome" aria-hidden="true">
-    <div class="greeting">Welcome<span class="inked">Welcome</span><span class="punct">.</span></div>
+    <div class="greeting">Welcome<span class="inked">Welcome</span><span class="punct">.</span><span class="arrival-sparkles" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M18 3l2.2 6.8L27 12l-6.8 2.2L18 21l-2.2-6.8L9 12l6.8-2.2L18 3Z" fill="#ffb23d"/><path d="M29 19l1.2 3.3L33.5 23.5l-3.3 1.2L29 28l-1.2-3.3L24.5 23.5l3.3-1.2L29 19Z" fill="#f09b1b" opacity=".82"/><circle cx="9.5" cy="24.5" r="2" fill="#ffd27d"/></svg></span></div>
     <div class="journey">
       <div class="route"><i class="covered"></i><span class="traveller"><span class="stroller" aria-hidden="true"><svg viewBox="0 0 224 36" focusable="false" aria-hidden="true"><use href="#st-strip"/></svg></span></span></div>
       <span class="readout">000%</span>
@@ -1172,11 +1198,11 @@ const animate=(el,frames,ms,delay=0)=> {
 const text=(sel,t)=>$(sel).textContent=t;
 const number=n=>String(n).padStart(2,'0');
 
-// Sound is entirely opt-in. Each note ends on its own even when a panel closes.
+// Sound is opt-in for UI clicks, with a gentle arrival chime when the loader finishes.
 const sound=$('#sound');
-let synth, audible=false;
-function note(f,offset=0,volume=.03){
-  if(!audible||!synth||document.hidden)return;
+let synth, audible=false, userMuted=false;
+function playTone(f,offset=0,volume=.03){
+  if(!synth||document.hidden)return;
   const start=synth.currentTime+offset;
   const osc=synth.createOscillator(), gain=synth.createGain();
   osc.type='triangle';
@@ -1187,11 +1213,39 @@ function note(f,offset=0,volume=.03){
   osc.connect(gain).connect(synth.destination);
   osc.start(start);osc.stop(start+.2);
 }
+function note(f,offset=0,volume=.03){
+  if(!audible)return;
+  playTone(f,offset,volume);
+}
+function unlockAudio(){
+  if(!(window.AudioContext||window.webkitAudioContext))return;
+  try{
+    synth ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(synth.state==='suspended')synth.resume().catch(()=>{});
+  }catch{}
+}
+function ringChime(){
+  if(userMuted||document.hidden||!(window.AudioContext||window.webkitAudioContext))return;
+  try{
+    synth ||= new (window.AudioContext||window.webkitAudioContext)();
+    const play=()=>{
+      if(synth.state!=='running')return;
+      playTone(392,0,.03);
+      playTone(523.25,.09,.03);
+      playTone(659,.18,.03);
+    };
+    if(synth.state==='running'){play()}
+    else{synth.resume().then(play).catch(()=>{})}
+  }catch{}
+}
+window.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
+window.addEventListener('keydown',unlockAudio,{once:true,passive:true});
 if(!(window.AudioContext||window.webkitAudioContext))sound.hidden=true;
 sound.addEventListener('click',()=>{
   synth ||= new (window.AudioContext||window.webkitAudioContext)();
   if(synth.state==='suspended')synth.resume();
   audible=!audible;
+  userMuted=!audible;
   sound.setAttribute('aria-pressed',String(audible));
   sound.setAttribute('aria-label',audible?'Turn sound off':'Turn sound on');
   sound.title=audible?'Sound on':'Sound off';
@@ -1338,6 +1392,7 @@ function startIntro(){
     paintIntro(100*fraction);
     if(p<1){progressFrame=requestAnimationFrame(loadingCycle);return}
     arrival.classList.add('lifting');
+    ringChime();
     showPageTimer=setTimeout(()=>{
       if(!loading)return;
       entered=true;
@@ -1348,7 +1403,7 @@ function startIntro(){
   failSafe=setTimeout(()=>dismissIntro(),3450);
 }
 arrival.addEventListener('animationend',e=>{
-  if(e.animationName==='lift'&&e.target===($('.sheet',arrival).offsetWidth?$('.sheet',arrival):all('.sheet',arrival)[2]))dismissIntro();
+  if(e.animationName==='lift-veil'&&e.target.classList.contains('veil-soft'))dismissIntro();
 });
 skipIntro.onclick=()=>dismissIntro(true);
 arrival.addEventListener('keydown',e=>{
